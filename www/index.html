@@ -116,6 +116,12 @@ ol.steps li::marker,.about li::marker{color:var(--acc);font:500 14px Outfit,sans
 .entry .acts{display:flex;gap:8px;margin-top:12px}
 .entry .acts button{min-height:38px;font-size:14px;padding:0 16px}
 .empty{color:var(--mute)}
+.backup{padding:22px 24px;margin:14px 0;display:grid;gap:14px}
+.bkT{font:400 24px/1.1 Outfit,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.bkBtns{display:flex;gap:10px;flex-wrap:wrap}
+.btnLike{font:500 16px Outfit,sans-serif;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+.btnLike:focus-within,.btnLike:hover,.bkBtns button:hover{border-color:var(--acc)}
+#bkMsg:empty{display:none}
 .jstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px;margin-bottom:14px}
 .jstats div{padding:18px 18px 16px}
 .jstats div+div{border-left:1px solid var(--line)}
@@ -202,6 +208,11 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="pageHead"><p class="big" style="font-size:clamp(44px,7vw,64px)">Journal</p><p class="big g" style="font-size:clamp(28px,4vw,36px);margin-top:6px" id="pastH">Past reflections</p></div>
   <div class="card jstats" id="jstats"></div>
   <div id="past"></div>
+  <div class="card backup">
+    <div><p class="bkT">Backup</p><p class="mini">Save all your reflections to a file, or bring them back from one. Uploading adds to what is here; nothing is deleted.</p></div>
+    <div class="bkBtns"><button id="bkOut">Download backup</button><label class="btnLike" for="bkIn">Upload backup</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div>
+    <p class="mini" id="bkMsg" role="status"></p>
+  </div>
 </main>
 
 <main data-view="about" hidden>
@@ -358,7 +369,8 @@ async function remove(id){
     renderPast();loadDraft();
   }catch(e){}
 })();
-$("saveNote").textContent="Reflections are saved on this device.";
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+$("saveNote").textContent=NATIVE?"Reflections are saved on this device. Use Backup in Journal to keep a copy.":"Reflections are saved in this browser.";
 
 function render(){
   const [ref,th,parts]=cur;const s=Number(ref.split(":")[1].split("-")[0]);
@@ -394,6 +406,43 @@ async function copy(txt,el,msg){try{await navigator.clipboard.writeText(txt);el.
 $("copyAyah").onclick=()=>copy(ayahText(cur),$("copyAyah"),"Copied");
 $("copyBook").onclick=()=>copy(dKey+"\n\n"+ayahText(cur)+"\n\nPrompt: "+promptFor(cur),$("status2"),"Copied. Paste or keep it beside your notebook.");
 
+/* backup: download and upload */
+const bkMsg=t=>{$("bkMsg").textContent=t};
+async function exportBackup(){
+  const L=entries.filter(e=>e.text||e.mode==="notebook");
+  if(!L.length){bkMsg("There are no reflections to back up yet.");return}
+  const name=`ayah-journal-backup-${dKey}.json`;
+  const data=JSON.stringify({app:"ayah-journal",version:1,exported:new Date().toISOString(),entries:L},null,2);
+  if(NATIVE){
+    try{const C=window.Capacitor;
+      const r=await C.nativePromise("Filesystem","writeFile",{path:name,data,directory:"CACHE",encoding:"utf8",recursive:false});
+      await C.nativePromise("Share","share",{title:"Ayah Journal backup",url:r.uri,dialogTitle:"Save your backup"});
+      bkMsg("Choose where to keep it, such as Google Drive or Files.")}
+    catch(e){bkMsg(/cancel/i.test(String(e&&e.message||e))?"":"Couldn't create the backup file.")}
+    return}
+  try{const dl=typeof claude!=="undefined"?await claude.use("downloads"):null;
+    if(dl){await dl.save({filename:name,data});bkMsg(`Saved ${name}`);return}}
+  catch(e){bkMsg("The download was cancelled.");return}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();bkMsg(`Downloaded ${name}`)}
+  catch(e){bkMsg("Downloading isn't available here.")}
+}
+async function importBackup(file){
+  let list;
+  try{const j=JSON.parse(await file.text());list=Array.isArray(j)?j:j&&j.entries;if(!Array.isArray(list))throw 0}
+  catch(e){bkMsg("That file isn't an Ayah Journal backup.");return}
+  let added=0,updated=0,same=0;bkMsg("Restoring...");
+  for(const r of list){
+    if(!r||typeof r.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||typeof r.ref!=="string")continue;
+    const e={date:r.date,ref:r.ref.slice(0,20),theme:String(r.theme||"").slice(0,20),prompt:String(r.prompt||"").slice(0,400),text:String(r.text||"").slice(0,50000),mode:r.mode==="notebook"?"notebook":"write",updated:Number(r.updated)||Date.now()};
+    const ex=entries.find(x=>docId(x)===docId(e));
+    if(ex&&(ex.updated>=e.updated)){same++;continue}
+    ex?updated++:added++;await persist(e)}
+  loadDraft();
+  bkMsg(added||updated?`Restored ${added} new and ${updated} updated reflection${added+updated===1?"":"s"}.${same?` ${same} already here.`:""}`:"Everything in that backup is already here.");
+}
+$("bkOut").onclick=exportBackup;
+$("bkIn").onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(f)importBackup(f);ev.target.value=""};
+
 function renderPast(){
   renderHome();
   {const L=entries.filter(e=>e.text||e.mode==="notebook");const days=[...new Set(L.map(e=>e.date))].sort();
@@ -402,7 +451,7 @@ function renderPast(){
    let streak=0;const d=new Date(now);if(!days.includes(fmt(d)))d.setDate(d.getDate()-1);while(days.includes(fmt(d))){streak++;d.setDate(d.getDate()-1)}
    const month=days.filter(k=>k.slice(0,7)===dKey.slice(0,7)).length;
    $("jstats").innerHTML=`<div><b>${L.length}</b><span>Entries</span><small>${app} in app · ${book} on paper</small></div><div><b>${streak}</b><span>Day streak</span></div><div><b>${longest}</b><span>Longest streak</span></div><div><b>${month}</b><span>Days this month</span></div>`}
-  const list=entries.filter(e=>e.text||e.mode==="notebook");
+  const list=entries.filter(e=>e.text||e.mode==="notebook").sort((a,b)=>b.date.localeCompare(a.date)||b.updated-a.updated);
   $("pastH").textContent="Your reflections";
   if(!list.length){$("past").innerHTML=`<p class="empty">Your saved reflections will gather here, newest first.</p>`;return}
   $("past").innerHTML=list.slice(0,60).map(e=>{const id=docId(e);const nm=T[e.theme]?T[e.theme].name:"";return `<div class="card entry"><h3>${esc(new Date(e.date+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}))}<span>Quran ${esc(e.ref)} · ${esc(nm)}</span></h3>
