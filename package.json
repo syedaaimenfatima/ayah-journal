@@ -1,0 +1,19 @@
+{
+  "name": "ayah-journal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ayah Journal: one ayah a day, a prompt, and space to reflect.",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:assets": "capacitor-assets generate --android --iconBackgroundColor '#eee7d8' --splashBackgroundColor '#eee7d8'",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}
