@@ -7,7 +7,7 @@ One ayah a day, a prompt to sit with, and space to reflect: in the app or in you
 
 ## How the ayahs are chosen
 
-55 short ayahs, picked by hand: short, standing alone, uplifting, not a ruling, and personal enough to answer from your own life today. Each weekday has a theme (Sat mercy, Sun patience, Mon gratitude, Tue trust, Wed wonder, Thu character, Fri du'a). Within a theme the ayahs are shuffled and shown one per week, with no repeats until the set has been seen.
+50 short readings (69 ayahs), picked by hand: short, standing alone, uplifting, not a ruling, and personal enough to answer from your own life today. Each weekday has a theme (Sat mercy, Sun patience, Mon gratitude, Tue trust, Wed wonder, Thu character, Fri du'a). Within a theme the ayahs are shuffled and shown one per week, with no repeats until the set has been seen.
 
 Arabic: Uthmani (Hafs). English: Sahih International, as on quran.com. Text was retrieved from quran.com data through quran.ai.
 
