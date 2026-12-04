@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ayah Journal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,8 @@ body{margin:0;color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflo
 background:radial-gradient(60vw 50vh at 92% 4%,rgba(150,155,95,.28),transparent 70%),radial-gradient(55vw 60vh at 0% 85%,rgba(206,170,138,.32),transparent 70%),radial-gradient(40vw 40vh at 45% 45%,rgba(255,250,240,.6),transparent 70%),var(--bg)}
 .wrap{max-width:920px;margin:0 auto;padding:0 max(4vw,16px)}
 .glass,.card{background:var(--glass);border:1px solid var(--edge);border-radius:30px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 40px -18px rgba(90,75,45,.25);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1)}
-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:20px 0 22px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(20px + env(safe-area-inset-top,0px)) 0 22px}
+.native nav{padding-top:calc(28px + env(safe-area-inset-top,0px))}
 .brand{font:400 18px/1 Outfit,sans-serif;color:var(--mute);text-decoration:none;letter-spacing:-.01em}
 .brand b{color:var(--ink);font-weight:500}
 .links{display:flex;gap:2px;padding:4px;border-radius:999px;flex-wrap:wrap}
@@ -136,7 +137,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}
 th{color:var(--mute);font-weight:500;font-size:13px}
 th,td{text-align:left;padding:10px 6px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .small{font-size:14px;color:var(--mute)}
-footer{padding:10px 4px 48px}
+footer{padding:10px 4px calc(48px + env(safe-area-inset-bottom,0px))}
 @media(max-width:720px){
 .bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"date" "prompt" "journal" "week"}
 
@@ -152,7 +153,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </head>
 <body>
 <div class="wrap">
-<nav><a class="brand" href="#home"><b>Ayah</b> Journal_</a>
+<nav><a class="brand" href="#home"><b>Ayah</b> Journal</a>
   <div class="links glass"><a href="#home">Home</a><a href="#today">Today</a><a href="#journal">Journal</a><a href="#about">About</a></div></nav>
 
 <main data-view="home">
@@ -370,6 +371,7 @@ async function remove(id){
   }catch(e){}
 })();
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+if(NATIVE)document.documentElement.classList.add("native");
 $("saveNote").textContent=NATIVE?"Reflections are saved on this device. Use Backup in Journal to keep a copy.":"Reflections are saved in this browser.";
 
 function render(){

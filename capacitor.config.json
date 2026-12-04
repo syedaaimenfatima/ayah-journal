@@ -2,5 +2,8 @@
   "appId": "com.aimen.ayahjournal",
   "appName": "Ayah Journal",
   "webDir": "www",
-  "android": { "backgroundColor": "#eee7d8" }
+  "android": {
+    "backgroundColor": "#eee7d8",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
 }
