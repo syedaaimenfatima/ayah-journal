@@ -29,6 +29,7 @@ jobs:
 
       - name: Create Android project, icons and sync web app
         run: |
+          sed -i "s/__APP_VERSION__/v1.0.${{ github.run_number }}/" www/index.html
           npx cap add android
           npm run android:assets
           npx cap sync android

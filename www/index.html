@@ -117,6 +117,8 @@ ol.steps li::marker,.about li::marker{color:var(--acc);font:500 14px Outfit,sans
 .entry .acts{display:flex;gap:8px;margin-top:12px}
 .entry .acts button{min-height:38px;font-size:14px;padding:0 16px}
 .empty{color:var(--mute)}
+.update{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 12px 12px 22px;margin-bottom:14px;text-decoration:none;color:var(--ink);flex-wrap:wrap}
+.update[hidden]{display:none}.update b{display:block;font-weight:500}.update .go{min-height:46px}
 .backup{padding:22px 24px;margin:14px 0;display:grid;gap:14px}
 .bkT{font:400 24px/1.1 Outfit,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
 .bkBtns{display:flex;gap:10px;flex-wrap:wrap}
@@ -155,6 +157,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="wrap">
 <nav><a class="brand" href="#home"><b>Ayah</b> Journal</a>
   <div class="links glass"><a href="#home">Home</a><a href="#today">Today</a><a href="#journal">Journal</a><a href="#about">About</a></div></nav>
+
+<a class="card update" id="update" hidden target="_blank" rel="noopener"><span><b>New version available</b><span class="mini" id="updV"></span></span><span class="go"><span>Download</span><i>&#8250;</i></span></a>
 
 <main data-view="home">
  <div class="bento">
@@ -372,6 +376,20 @@ async function remove(id){
 })();
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(NATIVE)document.documentElement.classList.add("native");
+/* update check: compares this build with the latest GitHub release */
+const APP_VERSION="__APP_VERSION__";
+const vnum=v=>String(v||"").replace(/^v/,"").split(".").map(n=>parseInt(n,10)||0);
+const newer=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
+(async()=>{
+  if(!NATIVE||APP_VERSION.startsWith("__"))return;
+  try{const r=await fetch("https://api.github.com/repos/syedaaimenfatima/ayah-journal/releases/latest",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+    if(!r.ok)return;const j=await r.json();
+    const apk=(j.assets||[]).find(a=>/\.apk$/i.test(a.name||""));
+    if(!apk||!newer(j.tag_name,APP_VERSION))return;
+    const url=String(apk.browser_download_url||"");if(!url.startsWith("https://github.com/"))return;
+    const u=$("update");u.href=url;$("updV").textContent=`${String(j.tag_name).slice(0,20)} is ready. You have ${APP_VERSION}. Your reflections stay when you install it.`;u.hidden=false;
+  }catch(e){}
+})();
 $("saveNote").textContent=NATIVE?"Reflections are saved on this device. Use Backup in Journal to keep a copy.":"Reflections are saved in this browser.";
 
 function render(){
